@@ -1,0 +1,29 @@
+{
+  "name": "hand-gesture-reactions-web",
+  "version": "1.0.0",
+  "description": "Browser-based hand gesture detection with real-time visual effects",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx http-server -p 8000",
+    "dev": "npx live-server --port=8000"
+  },
+  "keywords": [
+    "gesture-detection",
+    "mediapipe",
+    "hand-tracking",
+    "webcam",
+    "visual-effects",
+    "webrtc"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/gesture-reactions-web"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/gesture-reactions-web/issues"
+  },
+  "homepage": "https://github.com/yourusername/gesture-reactions-web#readme"
+}

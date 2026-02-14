@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Gesture Reactions - Web App</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>👋 Hand Gesture Reactions</h1>
+            <p class="subtitle">Make gestures, see magic happen!</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Video Container -->
+            <div class="video-container">
+                <video id="webcam" autoplay playsinline></video>
+                <canvas id="output"></canvas>
+                <canvas id="effects"></canvas>
+                
+                <!-- Status Overlay -->
+                <div id="status-overlay" class="status-overlay">
+                    <div class="status-message">
+                        <div class="spinner"></div>
+                        <p>Initializing camera...</p>
+                    </div>
+                </div>
+
+                <!-- Gesture Indicator -->
+                <div id="gesture-indicator" class="gesture-indicator">
+                    <span id="gesture-name"></span>
+                </div>
+
+                <!-- FPS Counter -->
+                <div class="fps-counter">
+                    <span id="fps">-- FPS</span>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Gestures List -->
+                <div class="panel">
+                    <h3>🎯 Supported Gestures</h3>
+                    <div class="gestures-list">
+                        <div class="gesture-item" data-gesture="thumbs_up">
+                            <span class="gesture-emoji">👍</span>
+                            <div class="gesture-info">
+                                <div class="gesture-title">Thumbs Up</div>
+                                <div class="gesture-desc">Thumb up, fingers closed</div>
+                            </div>
+                        </div>
+                        <div class="gesture-item" data-gesture="thumbs_down">
+                            <span class="gesture-emoji">👎</span>
+                            <div class="gesture-info">
+                                <div class="gesture-title">Thumbs Down</div>
+                                <div class="gesture-desc">Thumb down, fingers closed</div>
+                            </div>
+                        </div>
+                        <div class="gesture-item" data-gesture="peace">
+                            <span class="gesture-emoji">✌️</span>
+                            <div class="gesture-info">
+                                <div class="gesture-title">Peace Sign</div>
+                                <div class="gesture-desc">Index & middle fingers up</div>
+                                <div class="gesture-effect">→ Balloons 🎈</div>
+                            </div>
+                        </div>
+                        <div class="gesture-item" data-gesture="two_thumbs_up">
+                            <span class="gesture-emoji">👍👍</span>
+                            <div class="gesture-info">
+                                <div class="gesture-title">Two Thumbs Up</div>
+                                <div class="gesture-desc">Both hands, thumbs up</div>
+                                <div class="gesture-effect">→ Fireworks 🎆</div>
+                            </div>
+                        </div>
+                        <div class="gesture-item" data-gesture="heart">
+                            <span class="gesture-emoji">❤️</span>
+                            <div class="gesture-info">
+                                <div class="gesture-title">Heart Shape</div>
+                                <div class="gesture-desc">Both hands form heart</div>
+                                <div class="gesture-effect">→ Hearts ❤️</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="panel">
+                    <h3>⚙️ Settings</h3>
+                    <div class="settings">
+                        <label class="setting-item">
+                            <input type="checkbox" id="showLandmarks">
+                            <span>Show Hand Landmarks</span>
+                        </label>
+                        <label class="setting-item">
+                            <input type="checkbox" id="showGestureName" checked>
+                            <span>Show Gesture Name</span>
+                        </label>
+                        <label class="setting-item">
+                            <input type="checkbox" id="mirrorMode" checked>
+                            <span>Mirror Mode</span>
+                        </label>
+                        <label class="setting-item">
+                            <input type="checkbox" id="enableEffects" checked>
+                            <span>Enable Effects</span>
+                        </label>
+                    </div>
+                    
+                    <h4 style="margin-top: 20px; font-size: 1rem;">Performance</h4>
+                    <div class="settings">
+                        <label class="setting-item">
+                            <select id="performanceMode" class="performance-select">
+                                <option value="high">High Quality (Slower)</option>
+                                <option value="balanced" selected>Balanced</option>
+                                <option value="performance">Performance (Faster)</option>
+                            </select>
+                        </label>
+                        <label class="setting-item">
+                            <input type="checkbox" id="reducedEffects">
+                            <span>Reduced Effects (Faster)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Virtual Camera Info -->
+                <div class="panel info-panel">
+                    <h3>📹 Use as Virtual Camera</h3>
+                    <p>To use in video calls:</p>
+                    <ol>
+                        <li>Open this page in fullscreen</li>
+                        <li>Open OBS Studio</li>
+                        <li>Add "Window Capture" → Select this browser</li>
+                        <li>Start OBS Virtual Camera</li>
+                        <li>In Zoom/Teams: Select "OBS Virtual Camera"</li>
+                    </ol>
+                    <button id="fullscreenBtn" class="btn-primary">Enter Fullscreen</button>
+                </div>
+
+                <!-- Stats -->
+                <div class="panel stats-panel">
+                    <h3>📊 Stats</h3>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Gestures Detected:</span>
+                            <span class="stat-value" id="gesturesCount">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Session Time:</span>
+                            <span class="stat-value" id="sessionTime">0:00</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Made with ❤️ using MediaPipe | <a href="https://github.com/google/mediapipe" target="_blank">Learn More</a></p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="gesture-detector.js"></script>
+    <script src="effects.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
